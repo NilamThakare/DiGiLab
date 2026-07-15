@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Owner Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+/* ============================================================
+   GENERAL STYLES
+   ============================================================ */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    background: #f4f6fb;
+    color: #333;
+}
+
+:root {
+    --navy-900: #0b1f3a;
+    --navy-800: #12294d;
+    --navy-700: #1f3c66;
+    --gold-500: #e0ac3f;
+    --gold-600: #c9931f;
+    --gold-050: #fdf6e6;
+
+    --green-500: #1f9d55;
+    --green-050: #e8f8ee;
+    --red-500: #ef4444;
+    --red-050: #fdeceb;
+
+    --ink-900: #1c2434;
+    --ink-600: #5b6474;
+    --ink-400: #8b93a3;
+    --line: #e7eaf1;
+
+    --bg: #f3f5f9;
+    --surface: #ffffff;
+
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 7px;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+
+    --font-display: 'Poppins', 'Segoe UI', sans-serif;
+    --font-body: 'Inter', 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: var(--font-body);
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink-900);
+    -webkit-font-smoothing: antialiased;
+}
+
+h2, h3 {
+    font-family: var(--font-display);
+    color: var(--navy-900);
+    margin: 0 0 4px 0;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+    background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+    color: var(--gold-500);
+    padding: 22px 28px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    text-align: left;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold-500);
+    display: inline-block;
+    box-shadow: 0 0 0 4px rgba(224, 172, 63, 0.18);
+}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.container {
+    display: flex;
+    align-items: flex-start;
+    margin: 24px;
+    gap: 24px;
+}
+
+/* LEFT SECTION */
+.seat-section {
+    width: 65%;
+    background: var(--surface);
+    padding: 24px 28px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+}
+
+.seat-section h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.seat-section h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-600);
+    font-weight: 600;
+    margin-top: 28px;
+    margin-bottom: 4px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+/* GRID */
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 60px);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* SEAT */
+.seat {
+    width: 60px;
+    height: 50px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.seat:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.available {
+    background: #ffffff;
+    border: 2px solid #2ecc71;
+}
+
+.active {
+    background: #2ecc71;
+    color: #ffffff;
+}
+
+.warning {
+    background: #ff6b6b;
+    color: #ffffff;
+}
+
+/* LEGEND */
+.legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.box {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.available-box {
+    background: #ffffff;
+    border: 2px solid #2ecc71;
+}
+
+.active-box {
+    background: #2ecc71;
+}
+
+.warning-box {
+    background: #ff6b6b;
+}
+
+/* RIGHT SECTION */
+.right-section {
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* SUBSCRIPTION / WALLET CARD */
+.wallet-card {
+    background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+    color: #ffffff;
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    box-shadow: var(--shadow-md);
+}
+
+.wallet-card h3 {
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: 4px;
+}
+
+.wallet-card .wallet-amount {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold-500);
+    margin-bottom: 18px;
+}
+
+.wallet-card form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.wallet-card input,
+.wallet-card button {
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: var(--font-body);
+}
+
+.wallet-card input {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.wallet-card input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.wallet-card button {
+    background: var(--gold-500);
+    color: var(--navy-900);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.wallet-card button:hover {
+    background: var(--gold-600);
+}
+
+/* STUDENTS / NOTIFICATIONS PANEL */
+.students-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.students-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--navy-900);
+    color: var(--gold-500);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.students-toggle:hover {
+    background: var(--navy-800);
+    color: var(--gold-500);
+}
+
+.students-toggle::after {
+    content: "▾";
+    font-size: 12px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 13.5px;
+}
+
+th, td {
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+th {
+    background: transparent;
+    color: var(--ink-600);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--line);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: #fafbfd;
+}
+
+/* BUTTONS (generic / seat nav) */
+button {
+    padding: 10px 18px;
+    background: var(--navy-900);
+    color: var(--gold-500);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+button:hover {
+    background: var(--navy-800);
+    color: var(--gold-500);
+}
+
+/* SMALL BUTTON */
+button.small {
+    padding: 6px 12px;
+    font-size: 12px;
+    background: var(--navy-900);
+    color: var(--gold-500);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+button.small:hover {
+    background: var(--navy-800);
+}
+
+/* PAGINATION ROW */
+.pagination-row {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.pagination-row a {
+    text-decoration: none;
+}
+
+/* POPUP */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(11, 31, 58, 0.55);
+    backdrop-filter: blur(2px);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal-content {
+    background: var(--surface);
+    padding: 26px;
+    width: 400px;
+    max-width: calc(100vw - 40px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    position: relative;
+}
+
+.modal-content h3 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.modal-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    padding: 11px 12px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink-900);
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+    outline: none;
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 3px rgba(224, 172, 63, 0.2);
+}
+
+.modal-content input[readonly] {
+    background: var(--line);
+    color: var(--ink-600);
+}
+
+.modal-content textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+.modal-content button {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--gold-500);
+    color: var(--navy-900);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.modal-content button:hover {
+    background: var(--gold-600);
+}
+
+/* STUDENT INFO POPUP TEXT */
+#studentPopup .modal-content p {
+    font-size: 14.5px;
+    color: var(--ink-900);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+#studentPopup .modal-content p strong {
+    color: var(--ink-600);
+    font-weight: 600;
+}
+
+#studentPopup .modal-content p:last-child {
+    border-bottom: none;
+}
+
+/* CLOSE BUTTON */
+.close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    float: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink-400);
+    line-height: 1;
+    transition: color 0.15s ease;
+}
+
+.close:hover {
+    color: var(--ink-900);
+}
+
+/* FOOTER */
+.footer {
+    background: var(--navy-900);
+    color: rgba(224, 172, 63, 0.85);
+    text-align: center;
+    padding: 14px;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   RECEIPT DESIGN
+   ============================================================ */
+.receipt-box {
+    width: 360px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 22px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--ink-900);
+}
+
+.receipt-header {
+    text-align: center;
+}
+
+.receipt-header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--navy-900);
+}
+
+.tagline {
+    font-size: 12px;
+    margin: 4px 0 0;
+    color: var(--ink-600);
+    font-style: italic;
+}
+
+.address {
+    font-size: 11px;
+    margin-top: 6px;
+    color: var(--ink-400);
+}
+
+.receipt-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-600);
+}
+
+.receipt-row {
+    display: flex;
+    margin: 8px 0;
+}
+
+.label {
+    width: 140px;
+    font-weight: 600;
+    color: var(--ink-600);
+}
+
+.value {
+    flex: 1;
+}
+
+.receipt-bottom {
+    text-align: center;
+    margin-top: 14px;
+}
+
+.thanks {
+    font-size: 15px;
+    font-style: italic;
+    color: var(--navy-900);
+    margin-bottom: 2px;
+}
+
+.note {
+    font-size: 11px;
+    margin-top: 4px;
+    color: var(--ink-400);
+}
+
+.sign {
+    text-align: right;
+    margin-top: 26px;
+    font-size: 12px;
+    color: var(--ink-600);
+}
+
+.print-btn {
+    margin-top: 18px;
+    width: 100%;
+    background: var(--navy-900);
+    color: var(--gold-500);
+}
+
+.print-btn:hover {
+    background: var(--navy-800);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 12px 0;
+}
+
+/* PRINT FIX */
+@media print {
+body * {
+    visibility: hidden;
+}
+
+#receiptPopup, #receiptPopup * {
+    visibility: visible;
+}
+
+#receiptPopup {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(0,0,0,0) !important;
+}
+
+.close,
+.print-btn {
+    display: none !important;
+}
+}
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+    .container {
+        flex-direction: column;
+    }
+    .seat-section, .right-section {
+        width: 100%;
+    }
+    .seat-grid {
+        grid-template-columns: repeat(auto-fill, 56px);
+    }
+}
+</style>
+
+<script>
+var OWNER_PLAN_ACTIVE = {{ 'true' if is_active else 'false' }};
+
+function selectSeat(seat, name, phone, due, status) {
+    name = name || "N/A";
+    phone = phone || "N/A";
+    due = due || "N/A";
+    status = status || "";
+
+    if (status === "available") {
+        if (!OWNER_PLAN_ACTIVE) {
+            showRechargeRequired();
+            return;
+        }
+        document.getElementById("seat_number").value = seat;
+        document.getElementById("admissionPopup").style.display = "flex";
+    } else {
+        document.getElementById("student_name").innerText = name;
+        document.getElementById("student_phone").innerText = phone;
+        document.getElementById("student_seat").innerText = seat;
+        document.getElementById("student_due").innerText = due;
+        document.getElementById("studentPopup").style.display = "flex";
+    }
+}
+
+function closePopup(){
+    document.getElementById("admissionPopup").style.display="none";
+    document.getElementById("studentPopup").style.display="none";
+}
+
+window.onclick = function(event){
+    let admission = document.getElementById("admissionPopup");
+    let student = document.getElementById("studentPopup");
+    let recharge = document.getElementById("rechargeRequiredPopup");
+    let plansPopup = document.getElementById("plansPopup");
+    let notifSection = document.getElementById("notifications_section");
+    let bellBtn = document.getElementById("bellBtn");
+
+    if(event.target === admission){
+        admission.style.display = "none";
+    }
+    if(event.target === student){
+        student.style.display = "none";
+    }
+    if(event.target === recharge){
+        recharge.style.display = "none";
+    }
+    if(event.target === plansPopup){
+        plansPopup.style.display = "none";
+    }
+    if(notifSection.style.display === "block" &&
+       !notifSection.contains(event.target) &&
+       !bellBtn.contains(event.target)){
+        notifSection.style.display = "none";
+    }
+}
+
+function toggleStudents(){
+    let section = document.getElementById("students_section");
+    section.style.display = (section.style.display === "none") ? "block" : "none";
+}
+
+function toggleNotifications(){
+    let section = document.getElementById("notifications_section");
+    section.style.display = (section.style.display === "none") ? "block" : "none";
+
+    let dot = document.getElementById("notifDot");
+    if (dot) {
+        dot.style.display = "none";
+    }
+}
+
+// Hide popups on page load
+window.onload = function() {
+    document.getElementById("admissionPopup").style.display = "none";
+    document.getElementById("studentPopup").style.display = "none";
+    document.getElementById("receiptPopup").style.display = "none"; // Hide receipt popup
+    document.getElementById("rechargeRequiredPopup").style.display = "none";
+    document.getElementById("plansPopup").style.display = "none";
+
+    var successPopup = document.getElementById("admissionSuccessPopup");
+    if (successPopup) {
+        successPopup.style.display = "flex";
+    }
+};
+
+function closeAdmissionSuccessPopup() {
+    var popup = document.getElementById("admissionSuccessPopup");
+    if (popup) {
+        popup.style.display = "none";
+    }
+}
+
+function viewReceipt(studentId) {
+    console.log("Fetching receipt for student ID:", studentId); // Debugging log
+    fetch(`/get_receipt/${studentId}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("Receipt data received:", data); // Debugging log
+            document.getElementById("receipt_name").innerText = data.name || "N/A";
+            document.getElementById("receipt_phone").innerText = data.phone || "N/A";
+            document.getElementById("receipt_seat").innerText = data.seat || "N/A";
+            document.getElementById("receipt_amount").innerText = data.amount || "N/A";
+            document.getElementById("receipt_join_date").innerText = data.join_date || "N/A";
+            document.getElementById("receipt_due_date").innerText = data.due_date || "N/A";
+            document.getElementById("receipt_id").innerText = data.receipt_id;
+            let today = new Date();
+
+// format: DD-MM-YYYY
+                    let formattedDate = today.getDate().toString().padStart(2, '0') + "-" +
+                    (today.getMonth() + 1).toString().padStart(2, '0') + "-" +
+                    today.getFullYear();
+
+            document.getElementById("receipt_today").innerText = formattedDate;
+            document.getElementById("receipt_pdf_link").href = `/receipt_pdf/${studentId}`;
+            document.getElementById("receiptPopup").style.display = "flex";
+        })
+        .catch(error => {
+            console.error("Error fetching receipt:", error); // Debugging log
+            alert("Failed to fetch receipt. Please try again.");
+        });
+}
+
+function closeReceiptPopup() {
+    document.getElementById("receiptPopup").style.display = "none";
+}
+
+// ---------------- SUBSCRIPTION RECHARGE (RAZORPAY) ----------------
+function payWithRazorpay(months, amount) {
+    fetch("/create_recharge_order", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "months=" + encodeURIComponent(months)
+    })
+    .then(res => res.json())
+    .then(order => {
+        if (order.error) {
+            alert(order.error);
+            return;
+        }
+
+        var options = {
+            key: order.key_id,
+            amount: order.amount * 100,
+            currency: "INR",
+            name: "SparkLab",
+            description: order.months + " Month Plan",
+            order_id: order.order_id,
+            handler: function (response) {
+                var form = document.createElement("form");
+                form.method = "POST";
+                form.action = "/verify_recharge_payment";
+
+                var fields = {
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    amount: order.amount,
+                    months: order.months
+                };
+
+                for (var key in fields) {
+                    var input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = key;
+                    input.value = fields[key];
+                    form.appendChild(input);
+                }
+
+                document.body.appendChild(form);
+                form.submit();
+            },
+            theme: { color: "#0b1f3a" }
+        };
+
+        var rzp = new Razorpay(options);
+        rzp.open();
+    })
+    .catch(err => {
+        console.error("Order creation error:", err);
+        alert("Could not start payment. Please try again.");
+    });
+}
+
+// ---------------- RECHARGE-REQUIRED GATE ----------------
+function showRechargeRequired() {
+    document.getElementById("admissionPopup").style.display = "none";
+    document.getElementById("studentPopup").style.display = "none";
+    document.getElementById("rechargeRequiredPopup").style.display = "flex";
+}
+
+function closeRechargePopup() {
+    document.getElementById("rechargeRequiredPopup").style.display = "none";
+}
+
+function jumpToRecharge() {
+    closeRechargePopup();
+    openPlansPopup();
+}
+
+function openPlansPopup() {
+    document.getElementById("plansPopup").style.display = "flex";
+}
+
+function closePlansPopup() {
+    document.getElementById("plansPopup").style.display = "none";
+}
+
+// ---------------- NOTIFICATIONS ----------------
+function clearNotifications(recipientType) {
+    fetch("/clear_notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "recipient_type=" + encodeURIComponent(recipientType)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else if (data.error) {
+            alert(data.error);
+        }
+    })
+    .catch(err => {
+        console.error("Clear notifications error:", err);
+        alert("Could not clear notifications. Please try again.");
+    });
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div class="header" style="justify-content:space-between;">
+    <div>{{library_name}} by {{owner_name}}</div>
+
+    <div style="position:relative;">
+        <button class="bell-btn" id="bellBtn" onclick="toggleNotifications()" style="position:relative; width:40px; height:40px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.08); border:1px solid rgba(224,172,63,0.3); flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C10.3 2 9 3.3 9 5V5.3C6.6 6.2 5 8.5 5 11.2V15.5L3.3 17.9C3 18.3 3.3 19 3.8 19H20.2C20.7 19 21 18.3 20.7 17.9L19 15.5V11.2C19 8.5 17.4 6.2 15 5.3V5C15 3.3 13.7 2 12 2Z" stroke="#e0ac3f" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M9.5 19C9.5 20.4 10.6 21.5 12 21.5C13.4 21.5 14.5 20.4 14.5 19" stroke="#e0ac3f" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            {% if notifications|length > 0 %}
+            <span class="notif-dot" id="notifDot" style="position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; background:var(--red-500); border:2px solid var(--navy-900);"></span>
+            {% endif %}
+        </button>
+
+        <div id="notifications_section" style="display:none; position:absolute; top:calc(100% + 12px); right:0; width:320px; max-height:400px; overflow-y:auto; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); padding:16px; z-index:200;">
+            <h3 style="margin:0 0 10px 0; font-size:15px;">Notifications</h3>
+            {% if notifications|length > 0 %}
+            <button class="small" onclick="clearNotifications('owner')" style="margin-bottom:10px;">Clear All</button>
+            {% for n in notifications %}
+            <div style="font-size:13px; padding:8px 0; border-bottom:1px solid var(--line); text-align:left;">
+                <div>{{n.message}}</div>
+                <div style="font-size:11px; color:var(--ink-400); margin-top:2px;">{{n.created_at}}</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color: var(--ink-400); font-size:13px; text-align:left;">No notifications</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+<div class="seat-section">
+
+<h2>Seat Layout</h2>
+
+<div class="legend">
+<div><div class="box available-box"></div> Available</div>
+<div><div class="box active-box"></div> Active</div>
+<div><div class="box warning-box"></div> Expiry Near</div>
+</div>
+
+
+<!-- ROTATIONAL SEATS (UPDATED - SHOW ON ALL PAGES) -->
+<h3>Rotational Seats</h3>
+
+{% if rotational_seats|length == 0 %}
+<p style="color: var(--ink-400);">No rotational seats on this page</p>
+{% endif %}
+
+<div class="seat-grid">
+{% for seat in rotational_seats %}
+<div class="seat {{seat.status}}"
+onclick="selectSeat('{{seat.number}}', '{{seat.name|default('')}}', '{{seat.contact|default('')}}', '{{seat.due_date|default('')}}', '{{seat.status}}')">
+{{seat.number}}
+</div>
+{% endfor %}
+</div>
+
+<h3 style="margin-top:30px;">Reserved Seats</h3>
+<div class="seat-grid">
+{% for seat in reserved_seats %}
+<div class="seat {{seat.status}}"
+onclick="selectSeat('{{seat.number}}', '{{seat.name|default('')}}', '{{seat.contact|default('')}}', '{{seat.due_date|default('')}}', '{{seat.status}}')">
+{{seat.number}}
+</div>
+{% endfor %}
+</div>
+
+<div class="pagination-row">
+<a href="/owner?page={{page-1}}">
+<button>← Previous</button>
+</a>
+<a href="/owner?page={{page+1}}">
+<button>Next →</button>
+</a>
+</div>
+
+</div>
+
+<div class="right-section">
+
+<div class="wallet-card" id="planCard">
+    <h3>Subscription Plan</h3>
+    {% if plan_expiry %}
+        <div class="wallet-amount" style="font-size:20px;">
+            {% if is_active %}
+                Valid until {{plan_expiry}}
+                <div style="font-family: var(--font-body); font-size:13px; font-weight:500; color: rgba(255,255,255,0.65); margin-top:6px;">
+                    {{days_left}} day(s) remaining
+                </div>
+            {% else %}
+                <span style="color: var(--red-500);">Plan Expired</span>
+                <div style="font-family: var(--font-body); font-size:13px; font-weight:500; color: rgba(255,255,255,0.65); margin-top:6px;">
+                    Expired on {{plan_expiry}}
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="wallet-amount" style="font-size:18px; color: var(--red-500);">No Active Plan</div>
+    {% endif %}
+
+    <button type="button" onclick="openPlansPopup()" style="width:100%; margin-top:14px;">Recharge</button>
+</div>
+
+<div class="students-panel">
+<button class="students-toggle" onclick="toggleStudents()">Students</button>
+
+<div id="students_section" style="display:none;">
+<table>
+<tr>
+<th>Name</th>
+<th>Seat</th>
+<th>Phone</th>
+<th>Action</th>
+</tr>
+{% for student in students %}
+<tr>
+<td>{{student.name}}</td>
+<td>{{student.seat}}</td>
+<td>{{student.phone}}</td>
+<td><button class="small" onclick="viewReceipt({{student.id}})">View</button></td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- ADMISSION POPUP (cash/offline only — owner arranges payment directly with the student) -->
+<div id="admissionPopup" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closePopup()">✖</span>
+<h3>Add Student</h3>
+<form method="POST" action="/add_student" id="admissionForm">
+<input id="seat_number" name="seat_number" readonly>
+<input name="student_name" id="student_name_input" placeholder="Name">
+<input name="contact" id="contact_input" placeholder="Contact" required>
+
+<input type="date" name="join_date" id="join_date_input">
+<input name="fees" id="fees_input" placeholder="Fees">
+
+<textarea name="address" id="address_input" placeholder="Address"></textarea>
+
+<button type="submit">Submit</button>
+</form>
+</div>
+</div>
+
+<!-- RECHARGE REQUIRED POPUP -->
+<div id="rechargeRequiredPopup" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeRechargePopup()">✖</span>
+<h3>Recharge Required</h3>
+<p style="font-size:14px; color:var(--ink-600); margin-bottom:18px;">
+    Your subscription plan is not active. Please recharge to continue using the dashboard.
+</p>
+<button type="button" onclick="jumpToRecharge()">Recharge Now</button>
+</div>
+</div>
+
+<!-- RECHARGE PLANS POPUP -->
+<div id="plansPopup" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closePlansPopup()">✖</span>
+<h3>Choose a Plan</h3>
+<div style="display:flex; flex-direction:column; gap:10px;">
+    {% for months, price in plans.items() %}
+    <button type="button" onclick="payWithRazorpay({{months}}, {{price}})">
+        {{months}} Month{{'s' if months > 1 else ''}} — ₹{{price}}
+    </button>
+    {% endfor %}
+</div>
+</div>
+</div>
+
+<!-- ADMISSION SUCCESS POPUP -->
+{% if admission_success %}
+<div id="admissionSuccessPopup" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeAdmissionSuccessPopup()">✖</span>
+
+<div style="width:56px; height:56px; border-radius:50%; background:var(--green-050); display:flex; align-items:center; justify-content:center; margin:0 auto 18px auto;">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M20 6L9 17L4 12" stroke="#1f9d55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+</div>
+
+<h3>Admission Successful</h3>
+<p style="font-size:13.5px; color:var(--ink-600); margin-bottom:24px;">
+    {{admission_success.student_name}} has been added. Send them their receipt on WhatsApp — it's free, you just need to hit send yourself.
+</p>
+
+<a href="{{admission_success.wa_link}}" target="_blank" style="display:block; width:100%; padding:13px; background:#25D366; color:#ffffff; border-radius:var(--radius-sm); font-size:14.5px; font-weight:600; text-decoration:none; margin-bottom:12px; box-sizing:border-box;">Send Receipt via WhatsApp</a>
+<a href="{{admission_success.pdf_url}}" target="_blank" style="display:block; width:100%; padding:13px; background:var(--navy-900); color:var(--gold-500); border-radius:var(--radius-sm); font-size:14.5px; font-weight:600; text-decoration:none; margin-bottom:12px; box-sizing:border-box;">Download PDF Receipt</a>
+
+<span onclick="closeAdmissionSuccessPopup()" style="display:block; font-size:13.5px; color:var(--ink-600); cursor:pointer; margin-top:6px;">Skip for now</span>
+</div>
+</div>
+{% endif %}
+
+
+<!-- STUDENT POPUP -->
+<div id="studentPopup" class="modal">
+<div class="modal-content" style="text-align: left;">
+<span class="close" onclick="closePopup()">✖</span>
+<h3>Student Info</h3>
+<p><strong>Name:</strong> <span id="student_name"></span></p>
+<p><strong>Phone:</strong> <span id="student_phone"></span></p>
+<p><strong>Seat:</strong> <span id="student_seat"></span></p>
+<p><strong>Due:</strong> <span id="student_due"></span></p>
+</div>
+</div>
+
+<!-- RECEIPT POPUP -->
+<div id="receiptPopup" class="modal">
+    <div class="modal-content receipt-box">
+
+    <span class="close" onclick="closeReceiptPopup()">✖</span>
+
+    <!-- HEADER -->
+    <div class="receipt-header">
+        <h1>{{library_name}}</h1>
+        <p class="tagline">Your Success Partner</p>
+        <p class="address">
+            2nd Floor, Your Address Here, City - 000000
+        </p>
+    </div>
+
+    <hr>
+
+    <!-- META -->
+    <div class="receipt-top">
+        <span>No: <b>#<span id="receipt_id"></span></b></span>
+        <span>Date: <span id="receipt_today"></span></span>
+    </div>
+
+    <hr>
+
+    <!-- DETAILS -->
+    <div class="receipt-section">
+
+        <div class="receipt-row">
+            <span class="label">Name :</span>
+            <span id="receipt_name"></span>
+        </div>
+
+        <div class="receipt-row">
+            <span class="label">Mobile No :</span>
+            <span id="receipt_phone"></span>
+        </div>
+
+        <div class="receipt-row">
+            <span class="label">Seat No :</span>
+            <span id="receipt_seat"></span>
+        </div>
+
+        <div class="receipt-row">
+            <span class="label">Fees :</span>
+            ₹<span id="receipt_amount"></span>
+        </div>
+
+        <div class="receipt-row">
+            <span class="label">Join Date :</span>
+            <span id="receipt_join_date"></span>
+        </div>
+
+        <div class="receipt-row">
+            <span class="label">Due Date :</span>
+            <span id="receipt_due_date"></span>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <!-- FOOTER -->
+    <div class="receipt-bottom">
+        <p class="thanks">Thank You...!</p>
+        <p class="note">Note: Fees are not refundable</p>
+        <div class="sign">Signature</div>
+    </div>
+
+    <a id="receipt_pdf_link" href="#" target="_blank" class="print-btn" style="display:block; text-align:center; text-decoration:none; margin-top:10px;">Download PDF</a>
+    <button onclick="window.print()" class="print-btn">Print Receipt</button>
+
+    </div>
+
+    
+</div>
+
+<div class="footer">
+ © 2026 DiGiLab. All rights reserved. Unauthorized copying or reproduction of this software is strictly prohibited.
+</div>
+
+</body>
+</html>

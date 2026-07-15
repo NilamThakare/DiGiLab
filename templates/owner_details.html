@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Owner Details</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f6f9;
+padding:40px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:8px;
+width:400px;
+box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+
+h2{
+margin-bottom:20px;
+}
+
+.info{
+margin-bottom:15px;
+}
+
+label{
+font-weight:bold;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:5px;
+}
+
+button{
+margin-top:15px;
+padding:10px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:5px;
+width:100%;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Owner Details</h2>
+
+<div class="info">
+<label>Name:</label>
+<p>{{ owner.name }}</p>
+</div>
+
+<div class="info">
+<label>Mobile Number:</label>
+<p>{{ owner.mobile }}</p>
+</div>
+
+<div class="info">
+<label>Study Centre Name:</label>
+<p>{{ owner.study_center_name }}</p>
+</div>
+
+<div class="info">
+<label>Wallet Balance:</label>
+<p>₹ {{ owner.wallet_balance }}</p>
+</div>
+
+<hr>
+
+<h3>Recharge Wallet</h3>
+
+<form method="POST" action="/admin/recharge_wallet">
+
+<input type="hidden" name="owner_id" value="{{ owner.id }}">
+
+<input type="number" name="amount" placeholder="Enter Amount">
+
+<button type="submit">Recharge Wallet</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

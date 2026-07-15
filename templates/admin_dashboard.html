@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --navy-900: #0b1f3a;
+    --navy-800: #12294d;
+    --navy-700: #1f3c66;
+    --gold-500: #e0ac3f;
+    --gold-600: #c9931f;
+    --ink-900: #1c2434;
+    --ink-600: #5b6474;
+    --ink-400: #8b93a3;
+    --line: #e7eaf1;
+    --font-display: 'Poppins', 'Segoe UI', sans-serif;
+    --font-body: 'Inter', 'Segoe UI', sans-serif;
+    --radius-lg: 14px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+    --shadow-md: 0 10px 26px rgba(15,23,42,0.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: var(--font-body);
+    background: linear-gradient(160deg, var(--navy-900), var(--navy-800));
+    padding: 32px 40px 60px;
+    color: var(--ink-900);
+    margin: 0;
+}
+
+/* HEADER BAR */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.header h1 {
+    font-family: var(--font-display);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header h1::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold-500);
+    box-shadow: 0 0 0 4px rgba(224,172,63,0.2);
+}
+
+.wallet-box {
+    background: var(--gold-500);
+    color: var(--navy-900);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: var(--shadow-md);
+    transition: background 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wallet-box:hover {
+    background: var(--gold-600);
+    transform: translateY(-1px);
+}
+
+/* DROPDOWN */
+.dropdown-box {
+    display: none;
+    background: #fff;
+    color: var(--ink-900);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--line);
+}
+
+.dropdown-box h3 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--navy-900);
+    margin: 0 0 4px 0;
+}
+
+.dropdown-box .subtitle {
+    font-size: 12.5px;
+    color: var(--ink-600);
+    margin-bottom: 14px;
+}
+
+.dropdown-box table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13.5px;
+}
+
+.dropdown-box th, .dropdown-box td {
+    padding: 10px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+.dropdown-box th {
+    background: transparent;
+    color: var(--ink-600);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--line);
+}
+
+.dropdown-box tbody tr:hover {
+    background: #fafbfd;
+}
+
+/* CARDS */
+.card {
+    background: #fff;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    color: var(--ink-900);
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+.card h3 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--navy-900);
+    margin: 0 0 18px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+th, td {
+    padding: 12px 10px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+th {
+    background: transparent;
+    color: var(--ink-600);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--line);
+    white-space: nowrap;
+}
+
+tbody tr:hover {
+    background: #fafbfd;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* FORM */
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+input {
+    padding: 11px 13px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: var(--font-body);
+    background: #fbfbfd;
+    color: var(--ink-900);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    flex: 1 1 180px;
+}
+
+input::placeholder {
+    color: var(--ink-400);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--gold-500);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(224,172,63,0.18);
+}
+
+button {
+    padding: 11px 20px;
+    background: var(--navy-900);
+    color: var(--gold-500);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    flex: 0 0 auto;
+}
+
+button:hover {
+    background: var(--navy-800);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>SparkLab Admin</h1>
+
+<div style="display:flex; gap:10px;">
+<div class="wallet-box" onclick="toggleOverview()">
+📊 Study Center Overview
+</div>
+<div class="wallet-box" onclick="toggleNotifications()">
+🔔 Notifications ({{notifications|length}})
+</div>
+</div>
+
+</div>
+
+<!-- OVERVIEW DROPDOWN -->
+<div id="overviewDropdown" class="dropdown-box">
+
+<h3>Owner Collections</h3>
+<div class="subtitle">Students enrolled per study center</div>
+<table>
+    <tr>
+    <th>Owner</th>
+    <th>Library</th>
+    <th>Total Students</th>
+    </tr>
+
+    {% for data in collection_data %}
+    <tr>
+    <td>{{data.name}}</td>
+    <td>{{data.library}}</td>
+    <td>{{data.students}}</td>
+    </tr>
+    {% endfor %}
+
+    </table>
+
+</div>
+
+<!-- NOTIFICATIONS DROPDOWN -->
+<div id="notificationsDropdown" class="dropdown-box">
+
+<h3>Notifications</h3>
+<div class="subtitle">Owner recharge activity</div>
+
+{% if notifications|length > 0 %}
+<button onclick="clearNotifications('admin')" style="margin-bottom:14px;">Clear All</button>
+{% for n in notifications %}
+<div style="font-size:13.5px; padding:10px 0; border-bottom:1px solid var(--line);">
+    <div>{{n.message}}</div>
+    <div style="font-size:11.5px; color:var(--ink-400); margin-top:3px;">{{n.created_at}}</div>
+</div>
+{% endfor %}
+{% else %}
+<p style="color:gray; font-size:13.5px;">No notifications</p>
+{% endif %}
+
+</div>
+
+<div class="card">
+
+<h3>Study Centers</h3>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Library</th>
+<th>Name</th>
+<th>Mobile</th>
+<th>Seats</th>
+<th>Wallet</th>
+<th>Plan Expiry</th>
+<th>Join Date</th>
+<th>Due Date</th>
+</tr>
+
+{% for owner in owners %}
+
+<tr>
+
+<td>{{owner.id}}</td>
+<td>{{owner.library_name}}</td>
+<td>{{owner.name}}</td>
+<td>{{owner.mobile}}</td>
+<td>{{owner.seat_capacity}}</td>
+<td>₹{{owner.wallet}}</td>
+<td>{{owner.plan_expiry_date if owner.plan_expiry_date else "No active plan"}}</td>
+<td>{{owner.join_date}}</td>
+<td>{{owner.owner_due_date}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+<!-- JS -->
+<script>
+function toggleOverview(){
+    var box = document.getElementById("overviewDropdown");
+    var other = document.getElementById("notificationsDropdown");
+    other.style.display = "none";
+
+    if(box.style.display === "none" || box.style.display === ""){
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+
+function toggleNotifications(){
+    var box = document.getElementById("notificationsDropdown");
+    var other = document.getElementById("overviewDropdown");
+    other.style.display = "none";
+
+    if(box.style.display === "none" || box.style.display === ""){
+        box.style.display = "block";
+    } else {
+        box.style.display = "none";
+    }
+}
+
+function clearNotifications(recipientType){
+    fetch("/clear_notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "recipient_type=" + encodeURIComponent(recipientType)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else if (data.error) {
+            alert(data.error);
+        }
+    })
+    .catch(err => {
+        console.error("Clear notifications error:", err);
+        alert("Could not clear notifications. Please try again.");
+    });
+}
+
+window.onload = function(){
+    document.getElementById("overviewDropdown").style.display = "none";
+    document.getElementById("notificationsDropdown").style.display = "none";
+};
+</script>
+
+</body>
+</html>
