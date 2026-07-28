@@ -1,11 +1,5 @@
-
-from flask import Flask, render_template, request, redirect, session, jsonify, send_file
+from flask import Flask, render_template, request, redirect, session, jsonify
 import psycopg2
-import io
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm
-from reportlab.lib.colors import HexColor
-from reportlab.pdfgen import canvas
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 import razorpay
@@ -13,18 +7,20 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
-
+# ^ explicitly points at the .env file sitting next to this app.py, so it loads
+# correctly no matter which folder the app is launched/run from.
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 # ---------------- ADMIN CREDENTIALS ----------------
-#
+# There is no admin table for login — this is the single hardcoded admin account.
+# Values come from .env — see ADMIN_MOBILE / ADMIN_PASSWORD in that file.
 ADMIN_MOBILE = os.getenv("ADMIN_MOBILE")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 
 # ---------------- RAZORPAY ----------------
-
+# Get these from https://dashboard.razorpay.com -> Settings -> API Keys
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
 razorpay_client = razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET))
@@ -39,21 +35,27 @@ PLANS = {
     12: 1699
 }
 
-# Whatsapp msg
-from twilio.rest import Client
+# ---------------- EMAIL (free, fully automatic via Gmail SMTP) ----------------
+import smtplib
+from email.mime.text import MIMEText
 
-def send_whatsapp(number, message):
+GMAIL_ADDRESS = os.getenv("GMAIL_ADDRESS")
+GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD")
 
-    account_sid = os.getenv("TWILIO_ACCOUNT_SID")
-    auth_token = os.getenv("TWILIO_AUTH_TOKEN")
+def send_email(to_address, subject, body):
+    if not to_address:
+        print("Email skipped: student has no email on file.")
+        return
 
-    client = Client(account_sid, auth_token)
+    msg = MIMEText(body)
+    msg["Subject"] = subject
+    msg["From"] = GMAIL_ADDRESS
+    msg["To"] = to_address
 
-    client.messages.create(
-        from_='whatsapp:+14155238886',
-        body=message,
-        to=f'whatsapp:+91{number}'
-    )
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(GMAIL_ADDRESS, GMAIL_APP_PASSWORD)
+        server.send_message(msg)
 
 
 # ---------------- DATABASE ----------------
@@ -117,7 +119,7 @@ def maybe_add_expiry_warning(cur, owner_id, owner_name, library_name, expiry, da
     """, (owner_id, "%expiring soon%", today_str))
 
     if cur.fetchone():
-        return  
+        return  # already warned today
 
     message = (
         f"Dear {owner_name}, your recharge for {library_name} is expiring soon. "
@@ -180,11 +182,12 @@ def check_expiry():
 
     cur.execute("""
         SELECT students.name,
-               students.whatsapp,
+               students.email,
                seat_allocation.due_date,
-               owners.mobile,
+               owners.email,
                owners.name,
-               seat_allocation.seat_number
+               seat_allocation.seat_number,
+               owners.library_name
         FROM seat_allocation
         JOIN students
         ON seat_allocation.student_id = students.student_id
@@ -197,27 +200,37 @@ def check_expiry():
 
     for r in rows:
         student_name = r[0]
-        student_whatsapp = r[1]
+        student_email = r[1]
         due_date = r[2]
-        owner_mobile = r[3]
+        owner_email = r[3]
         owner_name = r[4]
         seat_number = r[5]
+        library_name = r[6]
 
-        student_msg = f"""
-Hello {student_name},
-Your library seat {seat_number} will expire on {due_date}.
+        student_msg = f"""Hello {student_name},
+
+Your library seat {seat_number} at {library_name} will expire on {due_date}.
 Please renew your seat before the expiry date.
-"""
-        send_whatsapp(student_whatsapp, student_msg)
 
-        owner_msg = f"""
-Hello {owner_name},
-Student {student_name}'s seat {seat_number} will expire on {due_date}.
+- {owner_name}"""
+
+        try:
+            send_email(student_email, f"Seat Expiring Soon — {library_name}", student_msg)
+        except Exception as e:
+            print("Email Error (student):", e)
+
+        owner_msg = f"""Hello {owner_name},
+
+Student {student_name}'s seat {seat_number} at {library_name} will expire on {due_date}.
 Please remind the student to renew their seat.
 """
-        send_whatsapp(owner_mobile, owner_msg)
 
-    return "Expiry check completed. WhatsApp messages sent."
+        try:
+            send_email(owner_email, f"Student Seat Expiring — {library_name}", owner_msg)
+        except Exception as e:
+            print("Email Error (owner):", e)
+
+    return "Expiry check completed. Emails sent."
 
 
 # ---------------- ADMIN DASHBOARD ----------------
@@ -308,6 +321,7 @@ def register():
     library_name = request.form["library_name"]
     name = request.form["name"]
     mobile = request.form["mobile"]
+    email = request.form.get("email", "").strip()
     seat_capacity = request.form["seat_capacity"]
     password = request.form["password"]
     confirm_password = request.form["confirm_password"]
@@ -339,11 +353,11 @@ def register():
     cur.execute(
         """
         INSERT INTO owners 
-        (library_name, name, mobile, password, seat_capacity, wallet_balance, join_date, owner_due_date, plan_expiry_date)
-        VALUES (%s, %s, %s, %s, %s, 0, %s, %s, NULL)
+        (library_name, name, mobile, email, password, seat_capacity, wallet_balance, join_date, owner_due_date, plan_expiry_date)
+        VALUES (%s, %s, %s, %s, %s, %s, 0, %s, %s, NULL)
         RETURNING owner_id
         """,
-        (library_name, name, mobile, password, seat_capacity, join_date_obj, owner_due_date)
+        (library_name, name, mobile, email, password, seat_capacity, join_date_obj, owner_due_date)
     )
 
     owner_id = cur.fetchone()[0]
@@ -358,28 +372,26 @@ def register():
     cur.close()
     conn.close()
 
-    welcome_msg = f"""
-📄 *Study Center Account Created*
+    welcome_msg = f"""Study Center Account Created
 
-🏫 Library: {library_name}
-👤 Owner: {name}
-📞 Mobile: {mobile}
-💺 Seat Capacity: {seat_capacity}
+Library: {library_name}
+Owner: {name}
+Mobile: {mobile}
+Seat Capacity: {seat_capacity}
 
-📅 Join Date: {join_date_obj}
+Join Date: {join_date_obj}
 
-⚠️ Please recharge a plan after logging in to start using the dashboard.
+Please recharge a plan after logging in to start using the dashboard.
 
-✅ Account Created Successfully
+Account Created Successfully
 
 Thank you for partnering with us!
-- SparkLab
-"""
+- DiGiLab"""
 
     try:
-        send_whatsapp(mobile, welcome_msg)
+        send_email(email, "Study Center Account Created — DiGiLab", welcome_msg)
     except Exception as e:
-        print("WhatsApp Error:", e)
+        print("Email Error:", e)
 
     # Auto-login the newly registered owner
     session["owner_id"] = owner_id
@@ -647,7 +659,8 @@ def clear_notifications():
 
 
 # ---------------- ADD STUDENT ----------------
-
+# Cash/offline admission only. Owner decides payment method with the student
+# themselves — no online payment step here.
 
 @app.route("/add_student", methods=["POST"])
 def add_student():
@@ -672,6 +685,7 @@ def add_student():
     name = request.form["student_name"]
     contact = request.form["contact"]
     whatsapp = contact
+    email = request.form.get("email", "").strip()
     join_date = request.form["join_date"]
     fees = request.form["fees"]
     address = request.form["address"]
@@ -683,8 +697,8 @@ def add_student():
 
     # Insert student
     cur.execute(
-        "INSERT INTO students (name, contact, whatsapp, address) VALUES (%s,%s,%s,%s) RETURNING student_id",
-        (name, contact, whatsapp, address)
+        "INSERT INTO students (name, contact, whatsapp, address, email) VALUES (%s,%s,%s,%s,%s) RETURNING student_id",
+        (name, contact, whatsapp, address, email)
     )
     student_id = cur.fetchone()[0]
 
@@ -704,196 +718,114 @@ def add_student():
         (seat, owner_id)
     )
 
-    # Save receipt for the owner
-    cur.execute("""
-        INSERT INTO receipts 
-        (student_id, owner_id, seat_number, amount, join_date, due_date)
-        VALUES (%s,%s,%s,%s,%s,%s)
-    """, (student_id, owner_id, seat, fees, join_date, due_date))
-
     conn.commit()
     cur.close()
     conn.close()
 
-    pdf_url = f"{request.host_url.rstrip('/')}/receipt_pdf/{student_id}"
+    email_body = f"""Hi {name},
 
-    receipt_msg = f"""Seat Booking Receipt
+Your admission at {library_name} is successful!
 
-Library: {library_name}
-Student: {name}
-Contact: {contact}
 Seat No: {seat}
-
-Join Date: {join_date.date()}
-Due Date: {due_date.date()}
-
-Fees Paid: Rs.{fees}
-
-Admission Successful
-
-Download your PDF receipt here: {pdf_url}
+Valid till: {due_date.date()}
 
 Thank you!
 - {owner_name}"""
 
-    import urllib.parse
-    wa_link = f"https://wa.me/91{whatsapp}?text={urllib.parse.quote(receipt_msg)}"
+    try:
+        send_email(email, "Admission Successful — " + library_name, email_body)
+        email_sent = bool(email)
+    except Exception as e:
+        print("Email Error:", e)
+        email_sent = False
 
     session["admission_success"] = {
-        "wa_link": wa_link,
         "student_name": name,
-        "pdf_url": pdf_url
+        "email_sent": email_sent,
+        "email": email
     }
 
     return redirect("/owner")
 
 
-#Get receipt
-@app.route("/get_receipt/<int:student_id>")
-def get_receipt(student_id):
+# ---------------- RENEW STUDENT ----------------
+# For a returning student paying fees again — extends the existing seat
+# allocation without re-entering name/contact/address.
+
+@app.route("/renew_student", methods=["POST"])
+def renew_student():
+    if "owner_id" not in session:
+        return redirect("/")
+
+    owner_id = session["owner_id"]
+    owner_name = session["owner_name"]
+    library_name = session["library_name"]
+
+    seat = request.form["seat_number"]
+    fees = request.form["fees"]
+
     conn = get_db()
     cur = conn.cursor()
 
-    cur.execute("""
-    SELECT s.name,
-           s.contact,
-           sa.seat_number,
-           sa.fees,
-           sa.join_date,
-           sa.due_date,
-           sa.student_id
-    FROM students s
-    JOIN seat_allocation sa 
-        ON s.student_id = sa.student_id
-    WHERE s.student_id = %s
-""", (student_id,))
-    data = cur.fetchone()
-
-    return {
-      "name": data[0] or "",
-      "phone": data[1] or "",
-      "seat": data[2] or "",
-      "amount": data[3] or "0",
-      "join_date": str(data[4]) if data[4] else "",
-      "due_date": str(data[5]) if data[5] else "",
-      "receipt_id": f"RCPT-{data[6] if data[6] else 'NA'}"
-    }
-
-
-#PDF receipt
-@app.route("/receipt_pdf/<int:student_id>")
-def receipt_pdf(student_id):
-    conn = get_db()
-    cur = conn.cursor()
+    # Gate: owner must have an active plan
+    _, is_active, _ = get_owner_plan_status(cur, owner_id)
+    if not is_active:
+        cur.close()
+        conn.close()
+        return "<script>alert('Recharge first! Your plan is not active.');window.location='/owner'</script>"
 
     cur.execute("""
-        SELECT s.name,
-               s.contact,
-               sa.seat_number,
-               sa.fees,
-               sa.join_date,
-               sa.due_date,
-               sa.student_id,
-               o.library_name,
-               o.name
-        FROM students s
-        JOIN seat_allocation sa ON s.student_id = sa.student_id
-        JOIN owners o ON sa.owner_id = o.owner_id
-        WHERE s.student_id = %s
-    """, (student_id,))
-    data = cur.fetchone()
+        SELECT sa.student_id, s.name, s.contact, s.email
+        FROM seat_allocation sa
+        JOIN students s ON sa.student_id = s.student_id
+        WHERE sa.seat_number=%s AND sa.owner_id=%s
+    """, (seat, owner_id))
+    row = cur.fetchone()
+
+    if not row:
+        cur.close()
+        conn.close()
+        return "No active student found on this seat."
+
+    student_id, name, contact, email = row
+
+    today = datetime.now().date()
+    new_due_date = today + timedelta(days=30)
+
+    cur.execute("""
+        UPDATE seat_allocation
+        SET join_date=%s, due_date=%s, fees=%s
+        WHERE seat_number=%s AND owner_id=%s
+    """, (today, new_due_date, fees, seat, owner_id))
+
+    conn.commit()
     cur.close()
     conn.close()
 
-    if not data:
-        return "Receipt not found", 404
+    email_body = f"""Hi {name},
 
-    name, contact, seat, fees, join_date, due_date, sid, library_name, owner_name = data
-    receipt_id = f"RCPT-{sid}"
+Your fees payment of Rs.{fees} at {library_name} is received.
 
-    navy = HexColor("#0b1f3a")
-    gold = HexColor("#e0ac3f")
-    ink = HexColor("#1c2434")
-    ink_light = HexColor("#5b6474")
+Seat renewed till: {new_due_date}
 
-    buffer = io.BytesIO()
-    page_width, page_height = A4
-    c = canvas.Canvas(buffer, pagesize=A4)
+Thank you!
+- {owner_name}"""
 
-    # Header band
-    c.setFillColor(navy)
-    c.rect(0, page_height - 35 * mm, page_width, 35 * mm, fill=1, stroke=0)
+    try:
+        send_email(email, "Fees Received — " + library_name, email_body)
+        email_sent = bool(email)
+    except Exception as e:
+        print("Email Error:", e)
+        email_sent = False
 
-    c.setFillColor(gold)
-    c.setFont("Helvetica-Bold", 20)
-    c.drawString(20 * mm, page_height - 20 * mm, library_name)
+    session["admission_success"] = {
+        "student_name": name,
+        "email_sent": email_sent,
+        "email": email
+    }
 
-    c.setFont("Helvetica", 10)
-    c.setFillColor(HexColor("#ffffff"))
-    c.drawString(20 * mm, page_height - 27 * mm, "Seat Booking Receipt")
+    return redirect("/owner")
 
-    # Meta row
-    y = page_height - 45 * mm
-    c.setFillColor(ink_light)
-    c.setFont("Helvetica", 10)
-    c.drawString(20 * mm, y, f"Receipt No: {receipt_id}")
-    c.drawRightString(page_width - 20 * mm, y, f"Date: {datetime.now().strftime('%d-%m-%Y')}")
-
-    y -= 6 * mm
-    c.setStrokeColor(HexColor("#e7eaf1"))
-    c.line(20 * mm, y, page_width - 20 * mm, y)
-
-    # Details block
-    rows = [
-        ("Student Name", name or ""),
-        ("Contact", contact or ""),
-        ("Seat No", str(seat) if seat is not None else ""),
-        ("Join Date", str(join_date) if join_date else ""),
-        ("Due Date", str(due_date) if due_date else ""),
-        ("Fees Paid", f"Rs. {fees}" if fees is not None else ""),
-    ]
-
-    y -= 14 * mm
-    for label, value in rows:
-        c.setFont("Helvetica-Bold", 10.5)
-        c.setFillColor(ink_light)
-        c.drawString(20 * mm, y, label)
-
-        c.setFont("Helvetica-Bold", 10.5)
-        c.setFillColor(ink)
-        c.drawString(75 * mm, y, str(value))
-        y -= 9 * mm
-
-    y -= 6 * mm
-    c.setStrokeColor(HexColor("#e7eaf1"))
-    c.line(20 * mm, y, page_width - 20 * mm, y)
-
-    y -= 12 * mm
-    c.setFont("Helvetica-Oblique", 11)
-    c.setFillColor(navy)
-    c.drawString(20 * mm, y, "Admission Successful. Thank you!")
-
-    y -= 20 * mm
-    c.setFont("Helvetica", 10)
-    c.setFillColor(ink_light)
-    c.drawRightString(page_width - 20 * mm, y, f"- {owner_name}")
-
-    # Footer note
-    c.setFont("Helvetica", 8)
-    c.setFillColor(ink_light)
-    c.drawString(20 * mm, 15 * mm, "Note: Fees are not refundable.")
-    c.drawString(20 * mm, 10 * mm, "Generated by DiGiLab — Study Center Management System")
-
-    c.showPage()
-    c.save()
-    buffer.seek(0)
-
-    return send_file(
-        buffer,
-        mimetype="application/pdf",
-        as_attachment=True,
-        download_name=f"{receipt_id}.pdf"
-    )
 
 
 #expiry cleanup

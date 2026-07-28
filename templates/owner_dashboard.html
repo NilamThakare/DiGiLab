@@ -522,132 +522,6 @@ button.small:hover {
     letter-spacing: 0.3px;
 }
 
-/* ============================================================
-   RECEIPT DESIGN
-   ============================================================ */
-.receipt-box {
-    width: 360px;
-    background: #fff;
-    border: 1px solid var(--line);
-    padding: 22px;
-    font-size: 13px;
-    font-family: var(--font-body);
-    color: var(--ink-900);
-}
-
-.receipt-header {
-    text-align: center;
-}
-
-.receipt-header h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: 21px;
-    font-weight: 700;
-    color: var(--navy-900);
-}
-
-.tagline {
-    font-size: 12px;
-    margin: 4px 0 0;
-    color: var(--ink-600);
-    font-style: italic;
-}
-
-.address {
-    font-size: 11px;
-    margin-top: 6px;
-    color: var(--ink-400);
-}
-
-.receipt-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--ink-600);
-}
-
-.receipt-row {
-    display: flex;
-    margin: 8px 0;
-}
-
-.label {
-    width: 140px;
-    font-weight: 600;
-    color: var(--ink-600);
-}
-
-.value {
-    flex: 1;
-}
-
-.receipt-bottom {
-    text-align: center;
-    margin-top: 14px;
-}
-
-.thanks {
-    font-size: 15px;
-    font-style: italic;
-    color: var(--navy-900);
-    margin-bottom: 2px;
-}
-
-.note {
-    font-size: 11px;
-    margin-top: 4px;
-    color: var(--ink-400);
-}
-
-.sign {
-    text-align: right;
-    margin-top: 26px;
-    font-size: 12px;
-    color: var(--ink-600);
-}
-
-.print-btn {
-    margin-top: 18px;
-    width: 100%;
-    background: var(--navy-900);
-    color: var(--gold-500);
-}
-
-.print-btn:hover {
-    background: var(--navy-800);
-}
-
-hr {
-    border: none;
-    border-top: 1px solid var(--line);
-    margin: 12px 0;
-}
-
-/* PRINT FIX */
-@media print {
-body * {
-    visibility: hidden;
-}
-
-#receiptPopup, #receiptPopup * {
-    visibility: visible;
-}
-
-#receiptPopup {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    background: rgba(0,0,0,0) !important;
-}
-
-.close,
-.print-btn {
-    display: none !important;
-}
-}
-
 /* RESPONSIVE */
 @media (max-width: 960px) {
     .container {
@@ -738,7 +612,7 @@ function toggleNotifications(){
 window.onload = function() {
     document.getElementById("admissionPopup").style.display = "none";
     document.getElementById("studentPopup").style.display = "none";
-    document.getElementById("receiptPopup").style.display = "none"; // Hide receipt popup
+    document.getElementById("renewPopup").style.display = "none";
     document.getElementById("rechargeRequiredPopup").style.display = "none";
     document.getElementById("plansPopup").style.display = "none";
 
@@ -755,43 +629,14 @@ function closeAdmissionSuccessPopup() {
     }
 }
 
-function viewReceipt(studentId) {
-    console.log("Fetching receipt for student ID:", studentId); // Debugging log
-    fetch(`/get_receipt/${studentId}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log("Receipt data received:", data); // Debugging log
-            document.getElementById("receipt_name").innerText = data.name || "N/A";
-            document.getElementById("receipt_phone").innerText = data.phone || "N/A";
-            document.getElementById("receipt_seat").innerText = data.seat || "N/A";
-            document.getElementById("receipt_amount").innerText = data.amount || "N/A";
-            document.getElementById("receipt_join_date").innerText = data.join_date || "N/A";
-            document.getElementById("receipt_due_date").innerText = data.due_date || "N/A";
-            document.getElementById("receipt_id").innerText = data.receipt_id;
-            let today = new Date();
-
-// format: DD-MM-YYYY
-                    let formattedDate = today.getDate().toString().padStart(2, '0') + "-" +
-                    (today.getMonth() + 1).toString().padStart(2, '0') + "-" +
-                    today.getFullYear();
-
-            document.getElementById("receipt_today").innerText = formattedDate;
-            document.getElementById("receipt_pdf_link").href = `/receipt_pdf/${studentId}`;
-            document.getElementById("receiptPopup").style.display = "flex";
-        })
-        .catch(error => {
-            console.error("Error fetching receipt:", error); // Debugging log
-            alert("Failed to fetch receipt. Please try again.");
-        });
+function openRenewPopup(seat, studentName) {
+    document.getElementById("renew_seat_number").value = seat;
+    document.getElementById("renew_student_name").innerText = studentName;
+    document.getElementById("renewPopup").style.display = "flex";
 }
 
-function closeReceiptPopup() {
-    document.getElementById("receiptPopup").style.display = "none";
+function closeRenewPopup() {
+    document.getElementById("renewPopup").style.display = "none";
 }
 
 // ---------------- SUBSCRIPTION RECHARGE (RAZORPAY) ----------------
@@ -1024,7 +869,7 @@ onclick="selectSeat('{{seat.number}}', '{{seat.name|default('')}}', '{{seat.cont
 <td>{{student.name}}</td>
 <td>{{student.seat}}</td>
 <td>{{student.phone}}</td>
-<td><button class="small" onclick="viewReceipt({{student.id}})">View</button></td>
+<td><button class="small" onclick="openRenewPopup('{{student.seat}}', '{{student.name}}')">Renew</button></td>
 </tr>
 {% endfor %}
 </table>
@@ -1043,6 +888,7 @@ onclick="selectSeat('{{seat.number}}', '{{seat.name|default('')}}', '{{seat.cont
 <input id="seat_number" name="seat_number" readonly>
 <input name="student_name" id="student_name_input" placeholder="Name">
 <input name="contact" id="contact_input" placeholder="Contact" required>
+<input type="email" name="email" id="email_input" placeholder="Email" required>
 
 <input type="date" name="join_date" id="join_date_input">
 <input name="fees" id="fees_input" placeholder="Fees">
@@ -1095,13 +941,15 @@ onclick="selectSeat('{{seat.number}}', '{{seat.name|default('')}}', '{{seat.cont
 
 <h3>Admission Successful</h3>
 <p style="font-size:13.5px; color:var(--ink-600); margin-bottom:24px;">
-    {{admission_success.student_name}} has been added. Send them their receipt on WhatsApp — it's free, you just need to hit send yourself.
+    {{admission_success.student_name}} has been added.
+    {% if admission_success.email_sent %}
+        A confirmation email has been sent to {{admission_success.email}}.
+    {% else %}
+        No email was sent — no email address was provided, or sending failed. Check your Gmail SMTP setup if this keeps happening.
+    {% endif %}
 </p>
 
-<a href="{{admission_success.wa_link}}" target="_blank" style="display:block; width:100%; padding:13px; background:#25D366; color:#ffffff; border-radius:var(--radius-sm); font-size:14.5px; font-weight:600; text-decoration:none; margin-bottom:12px; box-sizing:border-box;">Send Receipt via WhatsApp</a>
-<a href="{{admission_success.pdf_url}}" target="_blank" style="display:block; width:100%; padding:13px; background:var(--navy-900); color:var(--gold-500); border-radius:var(--radius-sm); font-size:14.5px; font-weight:600; text-decoration:none; margin-bottom:12px; box-sizing:border-box;">Download PDF Receipt</a>
-
-<span onclick="closeAdmissionSuccessPopup()" style="display:block; font-size:13.5px; color:var(--ink-600); cursor:pointer; margin-top:6px;">Skip for now</span>
+<button type="button" onclick="closeAdmissionSuccessPopup()" style="width:100%;">OK</button>
 </div>
 </div>
 {% endif %}
@@ -1120,80 +968,17 @@ onclick="selectSeat('{{seat.number}}', '{{seat.name|default('')}}', '{{seat.cont
 </div>
 
 <!-- RECEIPT POPUP -->
-<div id="receiptPopup" class="modal">
-    <div class="modal-content receipt-box">
-
-    <span class="close" onclick="closeReceiptPopup()">✖</span>
-
-    <!-- HEADER -->
-    <div class="receipt-header">
-        <h1>{{library_name}}</h1>
-        <p class="tagline">Your Success Partner</p>
-        <p class="address">
-            2nd Floor, Your Address Here, City - 000000
-        </p>
-    </div>
-
-    <hr>
-
-    <!-- META -->
-    <div class="receipt-top">
-        <span>No: <b>#<span id="receipt_id"></span></b></span>
-        <span>Date: <span id="receipt_today"></span></span>
-    </div>
-
-    <hr>
-
-    <!-- DETAILS -->
-    <div class="receipt-section">
-
-        <div class="receipt-row">
-            <span class="label">Name :</span>
-            <span id="receipt_name"></span>
-        </div>
-
-        <div class="receipt-row">
-            <span class="label">Mobile No :</span>
-            <span id="receipt_phone"></span>
-        </div>
-
-        <div class="receipt-row">
-            <span class="label">Seat No :</span>
-            <span id="receipt_seat"></span>
-        </div>
-
-        <div class="receipt-row">
-            <span class="label">Fees :</span>
-            ₹<span id="receipt_amount"></span>
-        </div>
-
-        <div class="receipt-row">
-            <span class="label">Join Date :</span>
-            <span id="receipt_join_date"></span>
-        </div>
-
-        <div class="receipt-row">
-            <span class="label">Due Date :</span>
-            <span id="receipt_due_date"></span>
-        </div>
-
-    </div>
-
-    <hr>
-
-    <!-- FOOTER -->
-    <div class="receipt-bottom">
-        <p class="thanks">Thank You...!</p>
-        <p class="note">Note: Fees are not refundable</p>
-        <div class="sign">Signature</div>
-    </div>
-
-    <a id="receipt_pdf_link" href="#" target="_blank" class="print-btn" style="display:block; text-align:center; text-decoration:none; margin-top:10px;">Download PDF</a>
-    <button onclick="window.print()" class="print-btn">Print Receipt</button>
-
-    </div>
-
-    
+<div id="renewPopup" class="modal">
+<div class="modal-content">
+<span class="close" onclick="closeRenewPopup()">✖</span>
+<h3>Renew Seat</h3>
+<form method="POST" action="/renew_student">
+<input type="hidden" id="renew_seat_number" name="seat_number">
+<p style="font-size:14px; color:var(--ink-600); margin-bottom:6px;">Student: <strong id="renew_student_name" style="color:var(--ink-900);"></strong></p>
+<input name="fees" placeholder="Fees Paid" required>
+<button type="submit">Renew &amp; Confirm</button>
+</form>
+</div>
 </div>
 
 <div class="footer">
