@@ -87,14 +87,20 @@ h2, h3 {
     gap: 10px;
 }
 
-.header::before {
-    content: "";
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--gold-500);
     display: inline-block;
     box-shadow: 0 0 0 4px rgba(224, 172, 63, 0.18);
+    flex-shrink: 0;
 }
 
 /* ============================================================
@@ -137,15 +143,15 @@ h2, h3 {
 /* GRID */
 .seat-grid {
     display: grid;
-    grid-template-columns: repeat(10, 60px);
+    grid-template-columns: repeat(10, minmax(0, 1fr));
     gap: 12px;
     margin-top: 20px;
 }
 
 /* SEAT */
 .seat {
-    width: 60px;
-    height: 50px;
+    width: 100%;
+    aspect-ratio: 6 / 5;
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -531,7 +537,13 @@ button.small:hover {
         width: 100%;
     }
     .seat-grid {
-        grid-template-columns: repeat(auto-fill, 56px);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .seat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 </style>
@@ -748,7 +760,10 @@ function clearNotifications(recipientType) {
 <body>
 
 <div class="header" style="justify-content:space-between;">
-    <div>{{library_name}} by {{owner_name}}</div>
+    <div class="header-title">
+        <span class="header-dot"></span>
+        {{library_name}} by {{owner_name}}
+    </div>
 
     <div style="position:relative;">
         <button class="bell-btn" id="bellBtn" onclick="toggleNotifications()" style="position:relative; width:40px; height:40px; padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.08); border:1px solid rgba(224,172,63,0.3); flex-shrink:0;">
